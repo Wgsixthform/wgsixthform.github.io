@@ -7,17 +7,18 @@
 <meta name="theme-color" content="#0a0a0a">
 <title>Admin</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;700&display=swap">
+<link rel="preload" href="fonts/bodoni-moda.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="modulepreload" href="config.js">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a0a0a'/%3E%3Ctext x='16' y='22' font-family='Helvetica,Arial' font-size='16' font-weight='700' fill='%23f3f1ec' text-anchor='middle'%3E6%3C/text%3E%3C/svg%3E">
 <style>
-:root{--bg:#0a0a0a;--fg:#f3f1ec;--mute:#8f8b84;--line:#222;--card:#141414;--red:#ff4136}
+@font-face{font-family:"Bodoni Moda";src:url(fonts/bodoni-moda.woff2) format("woff2");font-weight:400 900;font-display:swap}
+@font-face{font-family:"Familjen Grotesk";src:url(fonts/familjen-grotesk-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Familjen Grotesk";src:url(fonts/familjen-grotesk-700.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{--bg:#0b0b0c;--fg:#f4f1ea;--mute:#bdb8ae;--line:rgba(244,241,234,.12);--card:#161616;--red:#d7263d;--serif:"Bodoni Moda",Didot,"Bodoni 72",serif}
 *{box-sizing:border-box;margin:0}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%;color-scheme:dark}
-body{background:var(--bg);color:var(--fg);font:16px/1.45 "Avenir Next",Avenir,"Nunito Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased;min-height:100dvh}
+body{background:var(--bg);color:var(--fg);font:16px/1.45 "Familjen Grotesk",system-ui,sans-serif;-webkit-font-smoothing:antialiased;min-height:100dvh}
 button,input{font:inherit;color:inherit}
 button{background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
@@ -25,9 +26,9 @@ a{color:inherit}
 img{display:block;max-width:100%}
 .wrap{max-width:1400px;margin:0 auto;padding:0 16px}
 @media(min-width:700px){.wrap{padding:0 32px}}
-.btn{display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 18px;border-radius:999px;background:var(--fg);color:#0a0a0a;font-weight:700;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 18px;border-radius:6px;background:var(--red);color:#fff;font-weight:700;white-space:nowrap}
 .btn:disabled{opacity:.5;cursor:default}
-.ghost{background:#1f1f1f;color:var(--fg)}
+.ghost{background:#232324;color:var(--fg)}
 .danger{background:transparent;color:#ff8a80;box-shadow:inset 0 0 0 1px #3a2222}
 .danger.sure{background:var(--red);color:#fff;box-shadow:none}
 .mute{color:var(--mute)}
@@ -35,30 +36,31 @@ img{display:block;max-width:100%}
 
 .login{min-height:100dvh;display:grid;place-items:center;padding:24px}
 .login form{width:100%;max-width:360px;display:grid;gap:14px}
-.login h1{font-size:34px;letter-spacing:-.03em;margin-bottom:6px}
+.login h1{font:800 44px/1 var(--serif);margin-bottom:6px}
 .field{display:grid;gap:6px;font-size:15px}
-.field input{height:46px;padding:0 14px;border-radius:10px;border:1px solid #2c2c2c;background:#111;font-size:16px}
+.field input{height:48px;padding:0 14px;border-radius:6px;border:1px solid #2c2c2c;background:#111;font-size:16px}
 .err{color:#ff8a80;font-size:14px;min-height:1.4em}
 
 .top{position:sticky;top:0;z-index:5;background:rgba(10,10,10,.94);border-bottom:1px solid var(--line)}
 .top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;height:58px}
-.top b{letter-spacing:-.01em}
-.top nav{display:flex;gap:16px;font-size:15px;color:var(--mute)}
+.top b{font-family:var(--serif);font-weight:800;font-size:18px;letter-spacing:-.01em}
+.top nav{display:flex;align-items:center;gap:18px;font-size:15px;color:var(--mute)}
+.top nav a,.top nav button{display:inline-flex;align-items:center;height:44px;line-height:1}
 .top nav a,.top nav button{text-decoration:none;color:var(--mute)}
 .tabs{display:flex;gap:22px;padding:24px 0 6px}
-.tabs button{font-size:clamp(22px,4vw,32px);font-weight:700;letter-spacing:-.03em;color:#4a4845;padding:4px 0}
+.tabs button{font:800 clamp(28px,4.4vw,40px)/1.1 var(--serif);color:#8a857c;padding:4px 0}
 .tabs button[aria-selected=true]{color:var(--fg)}
 .tabs sup{font-size:.5em;font-weight:700;margin-left:3px;vertical-align:.7em}
 .tools{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;color:var(--mute);font-size:15px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;padding-bottom:64px}
-.card{background:var(--card);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.card{background:var(--card);border-radius:6px;overflow:hidden;display:flex;flex-direction:column}
 .card a{display:block;background:#0f0f0f}
-.card img{width:100%;aspect-ratio:4/5;object-fit:contain}
+.card img{width:100%;height:auto;max-height:520px;object-fit:contain}
 .meta{padding:12px 14px 2px;font-size:14px}
 .acts{display:flex;gap:8px;padding:10px 14px 14px;margin-top:auto}
 .acts .btn{flex:1;height:38px;font-size:14px;padding:0 12px}
 .empty{padding:60px 0;color:var(--mute)}
-.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--fg);color:#0a0a0a;padding:10px 16px;border-radius:999px;font-size:14px;font-weight:700;transition:.25s;z-index:10}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--fg);color:#0a0a0a;padding:11px 16px;border-radius:6px;font-size:15px;font-weight:700;transition:.25s;z-index:10}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 </style>
 </head>
@@ -140,7 +142,7 @@ $('loginForm').addEventListener('submit', async e => {
   if (error) { btn.disabled = false; $('loginErr').textContent = 'Wrong email or password.'; return; }
   if (!(await isAdmin())) {
     await sb.auth.signOut();
-    btn.disabled = false; $('loginErr').textContent = "This account isn't an admin.";
+    btn.disabled = false; $('loginErr').textContent = "This account isn’t an admin.";
     return;
   }
   $('password').value = '';
@@ -164,7 +166,7 @@ async function load() {
   const { data, error } = await sb.from('photos')
     .select('id,path,width,height,kind,duration,status,like_count,report_count,created_at,approved_at')
     .order('created_at', { ascending: false }).limit(2000);
-  if (error) return toast("Couldn't load photos.");
+  if (error) return toast("Couldn’t load photos.");
   photos = data;
   const need = photos.filter(p => !urls.has(p.path));
   if (need.length) {
@@ -214,7 +216,7 @@ function card(p) {
   const line = (text, cls) => { const x = document.createElement('p'); x.textContent = text; if (cls) x.className = cls; return x; };
   const len = s => { s = Math.round(s || 0); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
   if (p.report_count > 0) meta.append(line(`Reported ${p.report_count} ${p.report_count === 1 ? 'time' : 'times'}${p.status === 'pending' && p.report_count >= 3 ? ', hidden automatically' : ''}`, 'flag'));
-  meta.append(line([p.kind === 'video' ? `Video ${len(p.duration)}` : 'Photo', `uploaded ${ago(p.created_at)}`, p.status === 'approved' ? `${p.like_count} ${p.like_count === 1 ? 'like' : 'likes'}` : ''].filter(Boolean).join(' · '), 'mute'));
+  meta.append(line([p.kind === 'video' ? `Video ${len(p.duration)}` : '', `Uploaded ${ago(p.created_at)}`, p.status === 'approved' ? `${p.like_count} ${p.like_count === 1 ? 'like' : 'likes'}` : ''].filter(Boolean).join(' · '), 'mute'));
   const acts = document.createElement('div');
   acts.className = 'acts';
   const main = button(p.status === 'pending' ? 'Approve' : 'Hide', p.status === 'pending' ? 'btn' : 'btn ghost',
@@ -238,7 +240,7 @@ function button(text, cls, fn) {
   return b;
 }
 
-// Two-tap confirm for anything that can't be undone.
+// Two-tap confirm for anything that can’t be undone.
 function confirmable(b, sureText) {
   const label = b.textContent, run = b.onclick;
   b.confirm = true;
@@ -256,7 +258,7 @@ function confirmable(b, sureText) {
 async function setStatus(list, status) {
   const ids = list.map(p => p.id);
   const { error } = await sb.from('photos').update({ status }).in('id', ids);
-  if (error) return toast("Couldn't update. Try again.");
+  if (error) return toast("Couldn’t update. Try again.");
   const now = new Date().toISOString();
   for (const p of list) { p.status = status; p.approved_at = status === 'approved' ? now : null; if (status === 'approved') p.report_count = 0; }
   toast(status === 'approved' ? (ids.length > 1 ? `${ids.length} photos are live` : 'Photo is live') : 'Photo hidden');
@@ -265,7 +267,7 @@ async function setStatus(list, status) {
 
 async function keep(p) {
   const { error } = await sb.rpc('clear_reports', { target: p.id });
-  if (error) return toast("Couldn't update. Try again.");
+  if (error) return toast("Couldn’t update. Try again.");
   p.report_count = 0;
   toast('Kept, reports cleared');
   render();
@@ -273,7 +275,7 @@ async function keep(p) {
 
 async function remove(p) {
   const { error } = await sb.from('photos').delete().eq('id', p.id);
-  if (error) return toast("Couldn't delete. Try again.");
+  if (error) return toast("Couldn’t delete. Try again.");
   await bucket.remove([p.path + '/full.jpg', p.path + '/thumb.jpg', p.path + '/video.mp4']);
   photos = photos.filter(x => x !== p);
   urls.delete(p.path);
