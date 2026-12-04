@@ -90,6 +90,10 @@ dialog::backdrop{background:rgba(0,0,0,.94)}
 .lbact{display:flex;gap:8px;flex-shrink:0}
 .lbact .like{background:#1d1d1d}
 .dl{height:34px;padding:0 14px;border-radius:999px;background:#1d1d1d;font-size:14px;font-weight:700}
+#rep{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;min-width:34px;padding:0 9px;border-radius:999px;background:#1d1d1d;font-size:14px;font-weight:700;color:var(--mute)}
+#rep svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linejoin:round}
+#rep span:empty{display:none}
+#rep.sure{background:var(--red);color:#fff;padding:0 12px}
 
 .sheet{width:100%;max-width:520px;margin:auto auto 0;border-radius:18px 18px 0 0;background:#141414;max-height:94dvh;overflow:auto;overscroll-behavior:contain}
 @media(min-width:700px){.sheet{margin:auto;border-radius:18px}}
@@ -152,7 +156,7 @@ dialog::backdrop{background:rgba(0,0,0,.94)}
 </main>
 
 <footer class="wrap foot">
-  <p>Everything is checked before it goes up. Want something taken down? Email <a id="contact" href="#"></a> and it will be removed.</p>
+  <p>Everything is checked before it goes up. If something shouldn't be here, open it and tap the flag to report it, and it will be reviewed.</p>
   <p>This site only keeps the photos and videos people add, plus an anonymous ID so each person's like counts once. Location data is removed before anything is uploaded. Everything is deleted when the site comes down.</p>
 </footer>
 
@@ -169,6 +173,7 @@ dialog::backdrop{background:rgba(0,0,0,.94)}
     <div class="lbact">
       <button class="like" id="lbLike" type="button"></button>
       <button class="dl" id="dl" type="button">Download</button>
+      <button id="rep" type="button" aria-label="Report"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4m0 0h11l-2 4 2 4H5"/></svg><span></span></button>
     </div>
   </div>
 </dialog>
@@ -186,7 +191,7 @@ dialog::backdrop{background:rgba(0,0,0,.94)}
     </label>
     <div class="thumbs" id="thumbs"></div>
     <label class="check"><input type="checkbox" id="consent"><span>I took these or have permission, and everyone in them is happy for them to go up.</span></label>
-    <p class="note" id="note"></p>
+    <p class="note">Uploads appear once they've been approved.</p>
     <button class="btn wide" id="send" type="submit">Send for approval</button>
     <p class="status" id="status" role="status"></p>
   </form>
@@ -215,9 +220,6 @@ const thumbs = new Map(), fulls = new Map(), liked = new Set(), tiles = new Map(
 
 document.title = SITE.title;
 $('brand').textContent = $('title').textContent = SITE.title;
-$('contact').textContent = SITE.contact;
-$('contact').href = 'mailto:' + SITE.contact;
-$('note').textContent = `Uploads appear once ${SITE.admin} approves them.`;
 new IntersectionObserver(([e]) => $('brand').classList.toggle('on', !e.isIntersecting)).observe($('title'));
 
 function when(iso, long) {
@@ -431,6 +433,7 @@ function show() {
   const w = when(p.created_at, true);
   $('lbWhen').textContent = `Uploaded ${/^\d/.test(w) ? w : w.toLowerCase()}`;
   paintLike($('lbLike'), p);
+  resetReport();
   $('prev').disabled = cur <= 0;
   $('next').disabled = cur >= shown.length - 1;
   const full = fulls.get(p.path);
@@ -478,6 +481,26 @@ $('dl').onclick = async () => {
   const { data, error } = await bucket.createSignedUrl(p.path + (isVid(p) ? '/video.mp4' : '/full.jpg'), 600, { download: `sixth-form-${p.id.slice(0, 8)}.${ext}` });
   if (error || !data?.signedUrl) return toast("Couldn't download that one.");
   location.href = data.signedUrl;
+};
+
+/* ---------- report ---------- */
+const reported = new Set(), rep = $('rep');
+function resetReport() { clearTimeout(rep.t); rep.classList.remove('sure'); rep.lastChild.textContent = ''; }
+rep.onclick = async () => {
+  const p = shown[cur];
+  if (!p) return;
+  if (reported.has(p.id)) return toast("You've already reported this.");
+  if (!rep.classList.contains('sure')) {
+    rep.classList.add('sure'); rep.lastChild.textContent = 'Report?';
+    rep.t = setTimeout(resetReport, 3000);
+    return;
+  }
+  resetReport();
+  if (!(await ensureUser())) return toast("Couldn't connect. Try again in a moment.");
+  const { error } = await sb.from('reports').insert({ photo_id: p.id });
+  if (error && error.code !== '23505') return toast("Couldn't send that. Try again.");
+  reported.add(p.id);
+  toast("Thanks, it's been flagged for review.");
 };
 
 /* ---------- upload ---------- */
@@ -639,7 +662,7 @@ form.addEventListener('submit', async e => {
   picked = left; drawThumbs();
   if (!left.length) {
     $('consent').checked = false;
-    $('doneMsg').textContent = `${sent === 1 ? "It's" : `All ${sent} are`} waiting for approval and will show up once ${SITE.admin} has had a look.`;
+    $('doneMsg').textContent = `${sent === 1 ? "It's" : `All ${sent} are`} waiting for approval and will show up once ${sent === 1 ? "it's" : "they've"} been checked.`;
     form.hidden = true; $('done').hidden = false;
   } else {
     say(limit

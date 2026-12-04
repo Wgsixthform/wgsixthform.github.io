@@ -201,3 +201,82 @@ drop policy if exists "photos: admins delete" on storage.objects;
 create policy "photos: admins delete" on storage.objects
   for delete to authenticated
   using (bucket_id = 'photos' and (select public.is_admin()));
+
+-- ---------- reports ----------
+-- Anyone can flag a live item once. Three reports hide it again until an admin looks.
+alter table public.photos add column if not exists report_count int not null default 0;
+grant select (report_count) on public.photos to authenticated;
+
+create table if not exists public.reports (
+  photo_id   uuid not null references public.photos (id) on delete cascade,
+  user_id    uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (photo_id, user_id)
+);
+alter table public.reports enable row level security;
+revoke all on public.reports from anon, authenticated;
+grant insert (photo_id) on public.reports to authenticated;
+
+drop policy if exists "report live items" on public.reports;
+create policy "report live items" on public.reports
+  for insert to authenticated
+  with check (
+    user_id = (select auth.uid())
+    and exists (select 1 from public.photos p where p.id = photo_id and p.status = 'approved')
+  );
+
+create or replace function public.count_report()
+returns trigger
+language plpgsql security definer
+set search_path = ''
+as $$
+begin
+  update public.photos
+     set report_count = report_count + 1,
+         status = case when report_count + 1 >= 3 then 'pending' else status end
+   where id = new.photo_id;
+  return null;
+end;
+$$;
+drop trigger if exists reports_count on public.reports;
+create trigger reports_count
+  after insert on public.reports
+  for each row execute function public.count_report();
+
+-- Approving (or an admin pressing Keep) clears an item's reports.
+create or replace function public.clear_reports(target uuid)
+returns void
+language plpgsql security definer
+set search_path = ''
+as $$
+begin
+  if not public.is_admin() then
+    raise exception 'admins only' using errcode = '42501';
+  end if;
+  delete from public.reports where photo_id = target;
+  update public.photos set report_count = 0 where id = target;
+end;
+$$;
+
+create or replace function public.clear_reports_on_approve()
+returns trigger
+language plpgsql security definer
+set search_path = ''
+as $$
+begin
+  if new.status = 'approved' and old.status is distinct from 'approved' and new.report_count > 0 then
+    delete from public.reports where photo_id = new.id;
+    update public.photos set report_count = 0 where id = new.id;
+  end if;
+  return null;
+end;
+$$;
+drop trigger if exists photos_clear_reports on public.photos;
+create trigger photos_clear_reports
+  after update of status on public.photos
+  for each row execute function public.clear_reports_on_approve();
+
+revoke execute on function public.count_report() from public, anon, authenticated;
+revoke execute on function public.clear_reports_on_approve() from public, anon, authenticated;
+revoke execute on function public.clear_reports(uuid) from public, anon;
+grant execute on function public.clear_reports(uuid) to authenticated;

@@ -31,6 +31,7 @@ img{display:block;max-width:100%}
 .danger{background:transparent;color:#ff8a80;box-shadow:inset 0 0 0 1px #3a2222}
 .danger.sure{background:var(--red);color:#fff;box-shadow:none}
 .mute{color:var(--mute)}
+.flag{color:#ff8a80;font-weight:700}
 
 .login{min-height:100dvh;display:grid;place-items:center;padding:24px}
 .login form{width:100%;max-width:360px;display:grid;gap:14px}
@@ -161,7 +162,7 @@ function start() {
 
 async function load() {
   const { data, error } = await sb.from('photos')
-    .select('id,path,width,height,kind,duration,status,like_count,created_at,approved_at')
+    .select('id,path,width,height,kind,duration,status,like_count,report_count,created_at,approved_at')
     .order('created_at', { ascending: false }).limit(2000);
   if (error) return toast("Couldn't load photos.");
   photos = data;
@@ -180,13 +181,14 @@ async function load() {
 
 function render() {
   const waiting = photos.filter(p => p.status === 'pending');
-  const live = photos.filter(p => p.status === 'approved').sort((a, b) => (a.approved_at < b.approved_at ? 1 : -1));
+  const live = photos.filter(p => p.status === 'approved').sort((a, b) => b.report_count - a.report_count || (a.approved_at < b.approved_at ? 1 : -1));
+  const flagged = live.filter(p => p.report_count > 0).length;
   $('nPending').textContent = waiting.length;
   $('nApproved').textContent = live.length;
   const list = tab === 'pending' ? waiting : live;
   $('hint').textContent = tab === 'pending'
     ? (waiting.length ? 'Only you can see these until you approve them.' : '')
-    : (live.length ? 'Everyone with the link can see these.' : '');
+    : (flagged ? `${flagged} reported, shown first.` : live.length ? 'Everyone with the link can see these.' : '');
   const all = $('approveAll');
   all.hidden = tab !== 'pending' || waiting.length < 2;
   all.textContent = `Approve all ${waiting.length}`;
@@ -211,6 +213,7 @@ function card(p) {
   meta.className = 'meta';
   const line = (text, cls) => { const x = document.createElement('p'); x.textContent = text; if (cls) x.className = cls; return x; };
   const len = s => { s = Math.round(s || 0); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+  if (p.report_count > 0) meta.append(line(`Reported ${p.report_count} ${p.report_count === 1 ? 'time' : 'times'}${p.status === 'pending' && p.report_count >= 3 ? ', hidden automatically' : ''}`, 'flag'));
   meta.append(line([p.kind === 'video' ? `Video ${len(p.duration)}` : 'Photo', `uploaded ${ago(p.created_at)}`, p.status === 'approved' ? `${p.like_count} ${p.like_count === 1 ? 'like' : 'likes'}` : ''].filter(Boolean).join(' · '), 'mute'));
   const acts = document.createElement('div');
   acts.className = 'acts';
@@ -219,6 +222,7 @@ function card(p) {
   const del = button('Delete', 'btn danger', () => remove(p));
   confirmable(del, 'Tap to delete');
   acts.append(main, del);
+  if (p.status === 'approved' && p.report_count > 0) acts.prepend(button('Keep', 'btn', () => keep(p)));
   el.append(a, meta, acts);
   return el;
 }
@@ -254,8 +258,16 @@ async function setStatus(list, status) {
   const { error } = await sb.from('photos').update({ status }).in('id', ids);
   if (error) return toast("Couldn't update. Try again.");
   const now = new Date().toISOString();
-  for (const p of list) { p.status = status; p.approved_at = status === 'approved' ? now : null; }
+  for (const p of list) { p.status = status; p.approved_at = status === 'approved' ? now : null; if (status === 'approved') p.report_count = 0; }
   toast(status === 'approved' ? (ids.length > 1 ? `${ids.length} photos are live` : 'Photo is live') : 'Photo hidden');
+  render();
+}
+
+async function keep(p) {
+  const { error } = await sb.rpc('clear_reports', { target: p.id });
+  if (error) return toast("Couldn't update. Try again.");
+  p.report_count = 0;
+  toast('Kept, reports cleared');
   render();
 }
 
