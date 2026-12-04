@@ -123,6 +123,17 @@ dialog::backdrop{background:rgba(0,0,0,.94)}
 .done h2{font-size:24px;letter-spacing:-.02em}
 .done p{color:var(--mute);max-width:30ch}
 
+.xmas{width:100%;height:100%;margin:0;padding:20px;display:none;place-items:center;background:transparent}
+.xmas[open]{display:grid}
+.xmas::backdrop{background:rgba(6,6,6,.9)}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.xcard{position:relative;width:100%;max-width:400px;padding:34px 26px 26px;border-radius:22px;background:#b3121f;color:#fff;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.55)}
+.xcard:focus{outline:none}
+.xcard svg{width:46px;height:56px;margin:0 auto 14px}
+.xcard h2{font-size:clamp(40px,11vw,54px);line-height:.95;letter-spacing:-.03em}
+.xcard .from{margin-top:8px;font-weight:700;opacity:.9}
+.xcard .say{margin:18px auto 24px;max-width:30ch;opacity:.92}
+.xcard .btn{background:#fff;color:#b3121f}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--fg);color:#0a0a0a;padding:10px 16px;border-radius:999px;font-size:14px;font-weight:700;transition:.25s;z-index:10;max-width:calc(100% - 32px)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -203,6 +214,17 @@ dialog::backdrop{background:rgba(0,0,0,.94)}
   </div>
 </dialog>
 
+<dialog class="xmas" id="xmas" aria-labelledby="xmasTitle">
+  <canvas id="snow" aria-hidden="true"></canvas>
+  <div class="xcard" tabindex="-1" autofocus>
+    <svg viewBox="0 0 48 60" aria-hidden="true"><path d="M24 2l2.4 5 5.4.6-4 3.7 1.1 5.4L24 14l-4.9 2.7 1.1-5.4-4-3.7 5.4-.6z" fill="#ffd34d"/><path d="M24 16l11 13h-6l9 11h-7l9 11H8l9-11h-7l9-11h-6z" fill="#fff"/><rect x="21" y="51" width="6" height="7" rx="1" fill="#fff"/></svg>
+    <h2 id="xmasTitle">Merry Christmas</h2>
+    <p class="from" id="xmasFrom"></p>
+    <p class="say">Scroll through everyone's photos and videos, like your favourites and add your own.</p>
+    <button class="btn wide" type="button" id="xmasGo">Let's go</button>
+  </div>
+</dialog>
+
 <div class="toast" id="toast" role="status"></div>
 
 <script type="module">
@@ -220,6 +242,38 @@ const thumbs = new Map(), fulls = new Map(), liked = new Set(), tiles = new Map(
 
 document.title = SITE.title;
 $('brand').textContent = $('title').textContent = SITE.title;
+/* ---------- Christmas welcome (first visit only) ---------- */
+(() => {
+  const xmas = $('xmas');
+  try { if (localStorage.getItem('xmas26')) return; } catch {}
+  $('xmasFrom').textContent = `from ${SITE.title}`;
+  xmas.showModal();
+  const cv = $('snow'), ctx = cv.getContext('2d'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fit = () => { const d = devicePixelRatio || 1; cv.width = innerWidth * d; cv.height = innerHeight * d; ctx.setTransform(d, 0, 0, d, 0, 0); if (still) draw(); };
+  const flakes = Array.from({ length: Math.min(120, Math.round(innerWidth / 7)) }, () =>
+    ({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: 1 + Math.random() * 2.4, v: .4 + Math.random(), s: Math.random() * 6.3 }));
+  let raf;
+  function draw() {
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    ctx.fillStyle = 'rgba(255,255,255,.85)';
+    ctx.beginPath();
+    for (const f of flakes) {
+      if (!still) { f.y += f.v; f.s += .01; f.x += Math.sin(f.s) * .35; if (f.y > innerHeight + 4) { f.y = -4; f.x = Math.random() * innerWidth; } }
+      ctx.moveTo(f.x + f.r, f.y); ctx.arc(f.x, f.y, f.r, 0, 6.2832);
+    }
+    ctx.fill();
+    if (!still) raf = requestAnimationFrame(draw);
+  }
+  fit(); draw();
+  addEventListener('resize', fit);
+  $('xmasGo').onclick = () => xmas.close();
+  xmas.addEventListener('click', e => { if (e.target === xmas) xmas.close(); });
+  xmas.addEventListener('close', () => {
+    cancelAnimationFrame(raf); removeEventListener('resize', fit);
+    try { localStorage.setItem('xmas26', '1'); } catch {}
+  });
+})();
+
 new IntersectionObserver(([e]) => $('brand').classList.toggle('on', !e.isIntersecting)).observe($('title'));
 
 function when(iso, long) {
