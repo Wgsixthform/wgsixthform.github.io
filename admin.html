@@ -69,11 +69,15 @@ img{display:block;max-width:100%}
 .opts{display:flex;flex-wrap:wrap;gap:8px}
 .opt{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:76px;min-height:48px;padding:10px 14px;border-radius:6px;background:var(--card);color:var(--fg);font-size:14px;font-weight:700}
 .opt svg{width:34px;height:34px}
+#shapes{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}
 .opt[aria-checked=true]{background:var(--fg);color:#0b0b0c}
 .copies{display:inline-flex;align-items:center;gap:10px}
 .copies input{width:72px;height:48px;padding:0 12px;border-radius:6px;border:1px solid #2c2c2c;background:#111;font-size:16px;color:var(--fg)}
 .picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
-.pick{position:relative;padding:10px;border-radius:6px;background:var(--card);opacity:.45;transition:opacity .15s}
+.pk{display:grid;gap:6px;align-content:start}
+.pe{height:40px;border-radius:6px;background:var(--card);color:var(--fg);font-size:14px;font-weight:700}
+.pe.on::after{content:'';display:inline-block;width:7px;height:7px;margin-left:8px;border-radius:50%;background:var(--red);vertical-align:1px}
+.pick{position:relative;width:100%;padding:10px;border-radius:6px;background:var(--card);opacity:.45;transition:opacity .15s}
 .pick[aria-pressed=true]{opacity:1;outline:2px solid var(--fg);outline-offset:-2px}
 .pick svg{display:block;width:100%;height:auto}
 .pick .tick{position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:4px;display:grid;place-items:center;background:#0b0b0c;color:#fff;font-size:15px;font-weight:700}
@@ -81,16 +85,6 @@ img{display:block;max-width:100%}
 .printbar{position:fixed;left:0;right:0;bottom:0;z-index:4;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
 @media(min-width:700px){.printbar{padding-left:32px;padding-right:32px}}
 .printbar span{color:var(--mute);font-size:15px}
-#sheets{display:none}
-@media print{
-  @page{size:A4;margin:0}
-  html,body{background:#fff!important}
-  body>*:not(#sheets){display:none!important}
-  #sheets{display:block}
-  .sheet{width:210mm;height:297mm;padding:8mm;display:grid;justify-content:center;align-content:start;gap:5mm;break-after:page;overflow:hidden}
-  .sheet:last-child{break-after:auto}
-  .sheet svg{print-color-adjust:exact;-webkit-print-color-adjust:exact}
-}
 </style>
 </head>
 <body>
@@ -126,11 +120,11 @@ img{display:block;max-width:100%}
     <p class="empty" id="empty" hidden></p>
     <section class="printer" id="printer" hidden aria-label="Print photos as baubles">
       <div>
-        <p class="plabel">Bauble shape</p>
+        <p class="plabel">Shape</p>
         <div class="opts" role="radiogroup" aria-label="Bauble shape" id="shapes"></div>
       </div>
       <div>
-        <p class="plabel">Size (width when printed)</p>
+        <p class="plabel">Size</p>
         <div class="opts" role="radiogroup" aria-label="Size" id="sizes"></div>
       </div>
       <label class="copies"><span class="plabel" style="margin:0">Copies of each</span><input id="copies" type="number" min="1" max="10" value="1" inputmode="numeric"></label>
@@ -145,10 +139,10 @@ img{display:block;max-width:100%}
 </div>
 
 <div class="toast" id="toast" role="status"></div>
-<div id="sheets"></div>
 
 <script type="module">
 import { sb, bucket, SITE } from './config.js';
+import { SHAPES, SIZES, fresh, svg, editBauble, printBaubles, summary } from './bauble.js';
 
 const $ = id => document.getElementById(id);
 let photos = [], urls = new Map(), tab = 'pending';
@@ -348,29 +342,8 @@ all.onclick = async () => {
 };
 
 /* ---------- print as baubles ---------- */
-// Templates drawn in a 100 x 100 box: the cut line (path), where the photo sits (box) and the hanging hole.
-const SHAPES = {
-  classic: { name: 'Bauble', path: 'M42 15.77V4h16v11.77A42 42 0 1 1 42 15.77Z', box: [8, 15, 84, 84], cap: [42, 4, 16, 13], hole: [50, 9.5] },
-  round: { name: 'Circle', path: 'M50 3a47 47 0 1 1 0 94a47 47 0 1 1 0-94Z', box: [3, 3, 94, 94], hole: [50, 11] },
-  heart: { name: 'Heart', path: 'M50 92C50 92 6 64 6 33C6 17 18 7 31 7C40 7 47 12 50 19C53 12 60 7 69 7C82 7 94 17 94 33C94 64 50 92 50 92Z', box: [6, 7, 88, 85], hole: [50, 28] },
-  star: { name: 'Star', path: (() => { let d = ''; for (let i = 0; i < 10; i++) { const r = i % 2 ? 21 : 48, a = -Math.PI / 2 + i * Math.PI / 5; d += (i ? 'L' : 'M') + (50 + r * Math.cos(a)).toFixed(2) + ' ' + (54 + r * Math.sin(a)).toFixed(2); } return d + 'Z'; })(), box: [4, 6, 92, 92], hole: [50, 20] },
-};
-const SIZES = { 50: 'Small 5cm', 70: 'Medium 7cm', 90: 'Large 9cm' };
-const pr = { shape: 'classic', size: 70, picked: new Set() };
-let clipN = 0;
-const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-
-function bauble(shape, href, { cut = false } = {}) {
-  const t = SHAPES[shape], id = 'c' + (++clipN), [x, y, w, h] = t.box;
-  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${t.name}">
-    <defs><clipPath id="${id}"><path d="${t.path}"/></clipPath></defs>
-    <path d="${t.path}" fill="#ddd"/>
-    ${href ? `<image href="${esc(href)}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id})"/>` : ''}
-    ${t.cap ? `<rect x="${t.cap[0]}" y="${t.cap[1]}" width="${t.cap[2]}" height="${t.cap[3]}" rx="1.5" fill="#c9a24a"/>` : ''}
-    <circle cx="${t.hole[0]}" cy="${t.hole[1]}" r="2.2" fill="#fff" stroke="#888" stroke-width=".4"/>
-    <path d="${t.path}" fill="none" stroke="${cut ? '#9a9a9a' : 'rgba(0,0,0,.25)'}" stroke-width="${cut ? .35 : .6}" ${cut ? 'stroke-dasharray="1.6 1.1"' : ''}/>
-  </svg>`;
-}
+// pr.edits: per photo crop and fit, plus its own shape if it differs from the one picked for all
+const pr = { shape: 'round', size: 70, picked: new Set(), edits: new Map() };
 
 function opts(box, items, current, pick) {
   box.replaceChildren(...items.map(([key, label, icon]) => {
@@ -386,32 +359,46 @@ function opts(box, items, current, pick) {
 
 const live = () => photos.filter(p => p.status === 'approved');
 const printSrc = p => { const u = urls.get(p.path) || {}; return p.kind === 'video' ? u.thumb : (u.full || u.thumb); };
-
-function layout() {
-  const s = pr.size, gap = 5, cols = Math.floor((194 + gap) / (s + gap)), rows = Math.floor((281 + gap) / (s + gap));
-  return { cols, per: cols * rows };
-}
+const stateFor = p => ({ ...fresh(), shape: pr.shape, ...pr.edits.get(p.id) });
+const copies = () => Math.min(10, Math.max(1, parseInt($('copies').value, 10) || 1));
+const printItems = () => live().filter(p => pr.picked.has(p.id)).flatMap(p => Array.from({ length: copies() }, () => ({ s: stateFor(p), src: printSrc(p), w: p.width, h: p.height })));
 
 function renderPrinter() {
-  opts($('shapes'), Object.entries(SHAPES).map(([k, t]) => [k, t.name, bauble(k)]), pr.shape, k => { pr.shape = k; renderPrinter(); });
-  opts($('sizes'), Object.entries(SIZES).map(([k, v]) => [k, v]), pr.size, k => { pr.size = Number(k); renderPrinter(); });
+  opts($('shapes'), Object.entries(SHAPES).map(([k, t]) => [k, t.name, svg({ ...fresh(), shape: k })]), pr.shape, k => {
+    pr.shape = k;
+    for (const e of pr.edits.values()) delete e.shape; // a new shape for all overrides one-off shapes
+    renderPrinter();
+  });
+  opts($('sizes'), SIZES.map(mm => [mm, `${mm / 10}cm`]), pr.size, k => { pr.size = Number(k); renderPrinter(); });
   const list = live();
   for (const id of pr.picked) if (!list.some(p => p.id === id)) pr.picked.delete(id);
   $('pickEmpty').hidden = list.length > 0;
-  $('picks').innerHTML = '';
-  for (const p of list) {
+  $('picks').replaceChildren(...list.map(p => {
+    const on = pr.picked.has(p.id), what = p.kind === 'video' ? 'video' : 'photo';
+    const wrap = document.createElement('div'); wrap.className = 'pk';
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'pick';
-    b.setAttribute('aria-pressed', pr.picked.has(p.id));
-    b.setAttribute('aria-label', `${pr.picked.has(p.id) ? 'Deselect' : 'Select'} ${p.kind === 'video' ? 'video' : 'photo'} uploaded ${ago(p.created_at)}`);
-    b.innerHTML = bauble(pr.shape, (urls.get(p.path) || {}).thumb) + '<span class="tick" aria-hidden="true">✓</span>';
-    b.onclick = () => { pr.picked.has(p.id) ? pr.picked.delete(p.id) : pr.picked.add(p.id); renderPrinter(); };
-    $('picks').append(b);
-  }
-  const copies = Math.min(10, Math.max(1, parseInt($('copies').value, 10) || 1));
-  const n = pr.picked.size * copies, { per } = layout(), pages = Math.ceil(n / per);
-  $('printSum').textContent = n ? `${n} ${n === 1 ? 'bauble' : 'baubles'} · ${pages} A4 ${pages === 1 ? 'sheet' : 'sheets'}` : 'Nothing selected';
-  $('printBtn').disabled = !n;
+    b.setAttribute('aria-pressed', on);
+    b.setAttribute('aria-label', `${on ? 'Deselect' : 'Select'} ${what} uploaded ${ago(p.created_at)}`);
+    b.innerHTML = svg(stateFor(p), (urls.get(p.path) || {}).thumb, p.width, p.height, { label: `Bauble preview of the ${what}` }) + '<span class="tick" aria-hidden="true">✓</span>';
+    b.onclick = () => { on ? pr.picked.delete(p.id) : pr.picked.add(p.id); renderPrinter(); };
+    wrap.append(b);
+    if (on) {
+      const e = document.createElement('button');
+      e.type = 'button'; e.className = 'pe' + (pr.edits.has(p.id) ? ' on' : '');
+      e.textContent = 'Crop and fit';
+      if (pr.edits.has(p.id)) e.setAttribute('aria-label', 'Crop and fit (edited)');
+      e.onclick = () => editBauble({
+        src: printSrc(p), w: p.width, h: p.height, state: stateFor(p), title: 'Crop and fit',
+        onDone: ({ shape, ...rest }) => { pr.edits.set(p.id, shape === pr.shape ? rest : { ...rest, shape }); renderPrinter(); },
+      });
+      wrap.append(e);
+    }
+    return wrap;
+  }));
+  const items = printItems();
+  $('printSum').textContent = summary(items, pr.size);
+  $('printBtn').disabled = !items.length;
 }
 
 $('copies').addEventListener('input', renderPrinter);
@@ -419,22 +406,10 @@ $('pickAll').onclick = () => { for (const p of live()) pr.picked.add(p.id); rend
 $('pickNone').onclick = () => { pr.picked.clear(); renderPrinter(); };
 
 $('printBtn').onclick = async () => {
-  const btn = $('printBtn');
-  const copies = Math.min(10, Math.max(1, parseInt($('copies').value, 10) || 1));
-  const items = live().filter(p => pr.picked.has(p.id)).flatMap(p => Array(copies).fill(printSrc(p)));
+  const btn = $('printBtn'), items = printItems();
   if (!items.length) return;
-  const { cols, per } = layout(), mm = pr.size;
-  const sheets = [];
-  for (let i = 0; i < items.length; i += per) {
-    sheets.push(`<div class="sheet" style="grid-template-columns:repeat(${cols},${mm}mm);grid-auto-rows:${mm}mm">` +
-      items.slice(i, i + per).map(src => bauble(pr.shape, src, { cut: true }).replace('<svg ', `<svg style="width:${mm}mm;height:${mm}mm" `)).join('') + '</div>');
-  }
-  $('sheets').innerHTML = sheets.join('');
   btn.disabled = true; btn.textContent = 'Getting photos ready…';
-  // make sure every photo has loaded before the print dialog opens
-  await Promise.all([...new Set(items)].map(src => new Promise(res => { const im = new Image(); im.onload = im.onerror = res; im.src = src; })));
-  btn.textContent = 'Print'; btn.disabled = false;
-  window.print();
+  try { await printBaubles(items, pr.size); } finally { btn.textContent = 'Print'; btn.disabled = false; }
 };
 
 document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {

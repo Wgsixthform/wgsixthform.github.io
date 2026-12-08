@@ -106,7 +106,9 @@ dialog::backdrop{background:rgba(0,0,0,.94)}
 .lbact{display:flex;gap:8px;flex-shrink:0}
 .lbact .like,.dl,#rep{height:48px;border-radius:var(--r);background:var(--card);font-size:15px;font-weight:700}
 .lbact .like{padding:0 14px 0 12px}
-.dl{padding:0 16px}
+.dl{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 16px}
+#dl svg{display:none;width:20px;height:20px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:479px){#dl{width:48px;padding:0}#dl svg{display:block}#dl span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
 #rep{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:48px;padding:0 10px;color:var(--mute)}
 #rep svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linejoin:round}
 #rep span:empty{display:none}
@@ -202,7 +204,8 @@ dialog::backdrop{background:rgba(0,0,0,.94)}
     <p class="lbmeta" id="lbWhen"></p>
     <div class="lbact">
       <button class="like" id="lbLike" type="button"></button>
-      <button class="dl" id="dl" type="button">Download</button>
+      <button class="dl" id="mk" type="button" aria-haspopup="dialog">Bauble</button>
+      <button class="dl" id="dl" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg><span>Download</span></button>
       <button id="rep" type="button" aria-label="Report"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4m0 0h11l-2 4 2 4H5"/></svg><span></span></button>
     </div>
   </div>
@@ -246,6 +249,7 @@ dialog::backdrop{background:rgba(0,0,0,.94)}
 
 <script type="module">
 import { sb, bucket, SITE } from './config.js';
+import { editBauble } from './bauble.js';
 
 const $ = id => document.getElementById(id);
 const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3s-7.6-4.7-9.4-9.3C1.3 7.7 3.4 4.3 7 4.3c2 0 3.6 1.1 5 2.9 1.4-1.8 3-2.9 5-2.9 3.6 0 5.7 3.4 4.4 6.7-1.8 4.6-9.4 9.3-9.4 9.3z"/></svg><span></span>';
@@ -599,6 +603,15 @@ $('dl').onclick = async () => {
   const { data, error } = await bucket.createSignedUrl(p.path + (isVid(p) ? '/video.mp4' : '/full.jpg'), 600, { download: `sixth-form-${p.id.slice(0, 8)}.${ext}` });
   if (error || !data?.signedUrl) return toast("Couldn’t download that one.");
   location.href = data.signedUrl;
+};
+
+// make a printable bauble from what's open (videos use their still)
+$('mk').onclick = () => {
+  const p = shown[cur];
+  if (!p) return;
+  const src = isVid(p) ? thumbs.get(p.path) : fulls.get(p.path) || thumbs.get(p.path);
+  if (isVid(p)) lbVid.pause();
+  editBauble({ src, w: p.width, h: p.height, print: true });
 };
 
 /* ---------- report ---------- */
