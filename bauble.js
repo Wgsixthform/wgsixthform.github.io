@@ -18,7 +18,7 @@ export const SHAPES = {
   finial: { name: 'Finial', path: 'M44 14.61V10H45.2A5 5 0 1 1 54.8 10H56V14.61A30 30 0 0 1 80 44C80 60 66 68 58.5 74C54.5 77 52.5 81 52.5 86.9A4 4 0 1 1 47.5 86.9C47.5 81 45.5 77 41.5 74C34 68 20 60 20 44A30 30 0 0 1 44 14.61Z', cap: 'M44 10H56V16.01Q50 14.79 44 16.01Z', box: [20, 14, 60, 81], hole: [50, 8.4], fit: [50, 44, 30, 30], bb: [20, 3.6, 60, 90.42] },
 };
 export const SIZES = [50, 70, 90, 120];
-export const BGS = { '#ffffff': 'White', '#d7263d': 'Red', '#1f3a2b': 'Green', '#c9a24a': 'Gold', '#0b0b0c': 'Black' };
+export const BGS = { '#ffffff': 'White', '#8e1b22': 'Red', '#1f3a2b': 'Green', '#c9a24a': 'Gold', '#0b0b0c': 'Black' };
 export const fresh = () => ({ shape: 'round', mode: 'fill', z: 1, ox: 0, oy: 0, bg: '#ffffff' });
 
 const ZMAX = 4;
@@ -98,7 +98,7 @@ function css() {
   if (styled) return; styled = true;
   const st = document.createElement('style');
   st.textContent = `
-.bed{width:100%;max-width:560px;margin:auto auto 0;padding:0;border:0;border-radius:var(--r,6px) var(--r,6px) 0 0;background:var(--card,#18181a);color:var(--fg,#f4f1ea);max-height:96dvh;overflow:auto;overscroll-behavior:contain}
+.bed{width:100%;max-width:560px;margin:auto auto 0;padding:0;border:0;border-radius:var(--r,6px) var(--r,6px) 0 0;background:var(--sheet,var(--card,#18181a));color:var(--fg,#f4f1ea);max-height:96dvh;overflow:auto;overscroll-behavior:contain}
 @media(min-width:700px){.bed{margin:auto;border-radius:var(--r,6px)}}
 .bed::backdrop{background:#000}
 .bed button,.bed input{font:inherit;color:inherit}
@@ -109,27 +109,28 @@ function css() {
 .bed-h h2{font:800 30px/1 var(--serif,serif);font-optical-sizing:auto}
 .bed-x{width:44px;height:44px;display:grid;place-items:center;margin-right:-10px}
 .bed-x svg{width:24px;height:24px;stroke:currentColor;stroke-width:1.8;fill:none}
-.bed-stick{position:sticky;top:0;z-index:1;margin:-6px -20px 0;padding:6px 20px 10px;background:var(--card,#18181a)}
+.bed-stick{position:sticky;top:0;z-index:1;margin:-6px -20px 0;padding:6px 20px 10px;background:var(--sheet,var(--card,#18181a));box-shadow:0 1px 0 var(--line,rgba(244,241,234,.1))}
 .bed-view{width:min(100%,27dvh,280px);aspect-ratio:1;margin:0 auto;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 .bed-view:active{cursor:grabbing}
 .bed-view svg{display:block;width:100%;height:100%}
 .bed-hint{margin-top:6px;text-align:center;font-size:14px;color:var(--mute,#bdb8ae)}
 .bed-row{display:flex;gap:14px;align-items:center}
-.bed [aria-checked=true].bed-chip{background:var(--fg,#f4f1ea);color:#0b0b0c}
+.bed [aria-checked=true].bed-chip{background:var(--sel,var(--fg,#f4f1ea));color:var(--sheet,var(--card,#18181a))}
 .bed-lab{margin-bottom:8px;font-size:14px;color:var(--mute,#bdb8ae)}
 .bed-shapes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-.bed-shape{display:grid;place-items:center;padding:6px;border-radius:var(--r,6px);background:#232326}
+.bed-shape{display:grid;place-items:center;padding:6px;border-radius:var(--r,6px);background:var(--chip,#232326)}
 .bed-shape svg{width:100%;max-width:58px;height:auto;aspect-ratio:1}
-.bed-shape[aria-checked=true]{outline:2px solid var(--fg,#f4f1ea);outline-offset:-2px}
-.bed-chips{display:flex;flex-wrap:wrap;gap:8px}
-.bed-chip{min-width:58px;height:44px;padding:0 12px;border-radius:var(--r,6px);background:#232326;font-size:15px;font-weight:700}
+.bed-shape[aria-checked=true]{outline:2px solid var(--sel,var(--fg,#f4f1ea));outline-offset:-2px}
+.bed-chips{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
+.bed-sizes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.bed-chip{min-width:58px;height:44px;padding:0 12px;border-radius:var(--r,6px);background:var(--chip,#232326);font-size:15px;font-weight:700}
 .bed-sw{width:44px;height:44px;padding:0;overflow:hidden;border-radius:50%;border:2px solid #3a3a3d}
 .bed-sw img{width:100%;height:100%;object-fit:cover;display:block}
-.bed-sw[aria-checked=true]{border-color:var(--fg,#f4f1ea);box-shadow:inset 0 0 0 3px var(--card,#18181a)}
+.bed-sw[aria-checked=true]{border-color:var(--sel,var(--fg,#f4f1ea));box-shadow:inset 0 0 0 3px var(--sheet,var(--card,#18181a))}
 .bed-qty{display:inline-flex;align-items:center;gap:4px}
 .bed-qty output{min-width:34px;text-align:center;font-weight:700}
-.bed-qty button{width:44px;height:44px;border-radius:var(--r,6px);background:#232326;font-size:20px;font-weight:700}
-.bed-foot{position:sticky;bottom:0;z-index:1;display:grid;gap:12px;margin:0 -20px calc(-20px - env(safe-area-inset-bottom));padding:12px 20px calc(16px + env(safe-area-inset-bottom));background:var(--card,#18181a);border-top:1px solid rgba(244,241,234,.1)}
+.bed-qty button{width:44px;height:44px;border-radius:var(--r,6px);background:var(--chip,#232326);font-size:20px;font-weight:700}
+.bed-foot{position:sticky;bottom:0;z-index:1;display:grid;gap:12px;margin:0 -20px calc(-20px - env(safe-area-inset-bottom));padding:12px 20px calc(16px + env(safe-area-inset-bottom));background:var(--sheet,var(--card,#18181a));border-top:1px solid var(--line,rgba(244,241,234,.1))}
 .bed-go{width:100%;height:56px;border-radius:var(--r,6px);background:var(--red,#d7263d);color:#fff!important;font-size:17px;font-weight:700}
 .bed-go:disabled{opacity:.5}
 .bed-sum{font-size:15px;color:var(--mute,#bdb8ae)}
@@ -170,7 +171,7 @@ export async function editBauble({ src, w, h, state, print = false, onDone, titl
     </div>
     <div><p class="bed-lab">Background</p><div class="bed-chips" role="radiogroup" aria-label="Background"><button class="bed-sw" type="button" role="radio" data-bg="fill" aria-label="Photo fills the bauble"><img src="${esc(src)}" alt=""></button>${Object.entries(BGS).map(([c, n]) => `<button class="bed-sw" type="button" role="radio" data-bg="${c}" style="background:${c}" aria-label="Whole photo on ${n.toLowerCase()}"></button>`).join('')}</div></div>
     <div><p class="bed-lab">Shape</p><div class="bed-shapes" role="radiogroup" aria-label="Shape"></div></div>
-    ${print ? `<div><p class="bed-lab">Size</p><div class="bed-chips" role="radiogroup" aria-label="Size">${SIZES.map(mm => `<button class="bed-chip" type="button" role="radio" data-size="${mm}">${mm / 10}cm</button>`).join('')}</div></div>
+    ${print ? `<div><p class="bed-lab">Size</p><div class="bed-chips bed-sizes" role="radiogroup" aria-label="Size">${SIZES.map(mm => `<button class="bed-chip" type="button" role="radio" data-size="${mm}">${mm / 10}cm</button>`).join('')}</div></div>
     <p class="bed-note">Print at 100%, then cut along the dashed lines.</p>
     <div class="bed-foot"><div class="bed-row" style="justify-content:space-between"><div class="bed-qty"><button type="button" data-q="-1" aria-label="Fewer copies">−</button><output aria-live="polite" aria-label="Copies">1</output><button type="button" data-q="1" aria-label="More copies">+</button></div><span class="bed-sum"></span></div>
     <button class="bed-go" type="button" data-go>Print</button></div>`

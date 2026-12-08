@@ -4,97 +4,135 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#0b0b0c">
+<meta name="theme-color" content="#ffffff">
 <title>Sixth Form</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preload" href="fonts/bodoni-moda.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/familjen-grotesk-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/eb-garamond-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="modulepreload" href="config.js">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23d7263d'/%3E%3Ctext x='16' y='23' font-family='Didot,Bodoni 72,serif' font-size='19' font-weight='700' fill='%23fff' text-anchor='middle'%3E6%3C/text%3E%3C/svg%3E">
+<link rel="modulepreload" href="bauble.js">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='13' y='2' width='6' height='5' rx='1' fill='%23c39a4b'/%3E%3Ccircle cx='16' cy='19' r='12' fill='%238e1b22'/%3E%3C/svg%3E">
 <style>
 @font-face{font-family:"Bodoni Moda";src:url(fonts/bodoni-moda.woff2) format("woff2");font-weight:400 900;font-display:swap}
-@font-face{font-family:"Familjen Grotesk";src:url(fonts/familjen-grotesk-400.woff2) format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"Familjen Grotesk";src:url(fonts/familjen-grotesk-700.woff2) format("woff2");font-weight:700;font-display:swap}
-:root{--bg:#0b0b0c;--fg:#f4f1ea;--mute:#bdb8ae;--line:rgba(244,241,234,.12);--card:#18181a;--red:#d7263d;--rose:#ff4b5c;--r:6px;--serif:"Bodoni Moda",Didot,"Bodoni 72",serif;--sans:"Familjen Grotesk",system-ui,sans-serif}
+@font-face{font-family:"EB Garamond";src:url(fonts/eb-garamond-500.woff2) format("woff2");font-weight:400 500;font-display:swap}
+@font-face{font-family:"EB Garamond";src:url(fonts/eb-garamond-600.woff2) format("woff2");font-weight:600 700;font-display:swap}
+@font-face{font-family:"EB Garamond";src:url(fonts/eb-garamond-500-italic.woff2) format("woff2");font-weight:400 700;font-style:italic;font-display:swap}
+:root{--bg:#fff;--fg:#141414;--mute:#5c574f;--line:rgba(20,20,20,.1);--card:#f2efe9;--chip:#f2efe9;--sheet:#fff;--green:#1f3a2b;--red:#8e1b22;--gold:#c39a4b;--tint:#eef2ee;--sel:#1f3a2b;--r:16px;--pad:16px;--serif:"Bodoni Moda",Didot,"Bodoni 72",serif;--body:"EB Garamond",Garamond,Georgia,serif}
+@media(min-width:700px){:root{--pad:40px}}
 *{box-sizing:border-box;margin:0}
 [hidden]{display:none!important}
-html{-webkit-text-size-adjust:100%;color-scheme:dark}
+html{-webkit-text-size-adjust:100%;color-scheme:light}
 html:has(dialog[open]){overflow:hidden}
-body{background:var(--bg);color:var(--fg);font:17px/1.45 var(--sans);-webkit-font-smoothing:antialiased;min-height:100dvh}
-h1,h2{font-family:var(--serif);font-weight:800;font-optical-sizing:auto;text-wrap:balance}
+body{background:var(--bg);color:var(--fg);font:500 18px/1.45 var(--body);-webkit-font-smoothing:antialiased;min-height:100dvh}
+h1,h2{font-family:var(--serif);font-weight:800;font-optical-sizing:auto;text-wrap:balance;color:var(--green)}
 p{text-wrap:pretty}
 button,input{font:inherit;color:inherit}
 button{background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-button:focus-visible,a:focus-visible,input:focus-visible,label:focus-within{outline:2px solid var(--fg);outline-offset:2px}
+button:focus-visible,a:focus-visible,input:focus-visible,label:focus-within{outline:2px solid var(--green);outline-offset:2px}
 a{color:inherit}
 img{display:block;max-width:100%}
 svg{display:block}
-.wrap{max-width:1360px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left)) 0 max(16px,env(safe-area-inset-right))}
-@media(min-width:700px){.wrap{padding:0 40px}}
+.wrap{max-width:1280px;margin:0 auto;padding:0 max(var(--pad),env(safe-area-inset-left)) 0 max(var(--pad),env(safe-area-inset-right))}
 
-.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
-.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;height:60px}
+.top{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;height:64px}
 @media(min-width:700px){.top .wrap{height:76px}}
-.brand{font:800 clamp(17px,1.6vw,20px)/1 var(--serif);text-decoration:none}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 18px;border-radius:var(--r);background:var(--red);color:#fff;font-weight:700;white-space:nowrap;transition:transform .15s ease-out,background .15s}
-.btn:hover{background:#c11d33}
+.brand{font-weight:600;font-size:17px;color:var(--green);text-decoration:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 20px;border-radius:999px;background:var(--red);color:#fff;font-weight:600;font-size:17px;text-decoration:none;white-space:nowrap;transition:transform .15s ease-out,background .15s}
+.btn:hover{background:#74151b}
 .btn:active{transform:scale(.97)}
 .btn:disabled{opacity:.5;cursor:default}
 .btn svg{width:18px;height:18px;stroke:currentColor;stroke-width:2.2;fill:none}
-.big{height:62px;padding:0 28px;font-size:18px}
-.light{background:#fff;color:#b0172c}.light:hover{background:#f4f1ea}
+.big{height:56px;padding:0 26px;font-size:19px}
+.ghost{background:none;color:var(--green);box-shadow:inset 0 0 0 1.5px var(--green)}
+.ghost:hover{background:var(--tint)}
 
-.hero{position:relative;overflow:hidden;text-align:center;padding:clamp(80px,12vw,150px) 16px clamp(56px,7vw,96px)}
-.hero canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.hero>*:not(canvas){position:relative}
-.hero h1{margin:0 auto;font-size:clamp(34px,10.6vw,108px);line-height:1.02}
-.hero h1 span{display:block;white-space:nowrap}
-.hi{color:var(--rose)}
-.hero p{max-width:34ch;margin:clamp(22px,2.4vw,34px) auto 32px;font-size:clamp(18px,1.6vw,22px);color:var(--mute)}
-.hero .big{width:100%}
-@media(min-width:700px){.hero .big{width:auto}}
+.hero{position:relative;overflow:hidden;padding:clamp(96px,12vw,150px) 0 clamp(20px,3vw,40px)}
+.hero canvas,.gar{position:absolute;left:0;top:0;width:100%;pointer-events:none}
+.hero canvas{height:100%}
+.gar-l{display:none}
+@media(min-width:700px){.gar-s{display:none}.gar-l{display:block}}
+.hero .wrap{position:relative}
+.hero h1{font-size:clamp(44px,16vw,124px);line-height:1;letter-spacing:-.01em;white-space:nowrap}
+.hero h1 span{display:inline-block}
+.g{color:var(--green)}.r{color:var(--red)}
+.hero p{max-width:31ch;margin:clamp(22px,2.4vw,32px) 0 0;font-size:clamp(19px,1.8vw,23px)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:clamp(22px,2.4vw,30px)}
 
-.bar{display:flex;justify-content:space-between;align-items:center;padding:26px 0 16px;color:var(--mute);font-size:15px}
-.sort{display:flex;gap:22px}
-.sort button{display:inline-grid;padding:10px 0;color:var(--mute)}
-.sort button::after{content:attr(data-label);font-weight:700;height:0;visibility:hidden}
-.sort button[aria-pressed=true]{color:var(--fg);font-weight:700;text-decoration:underline;text-underline-offset:8px;text-decoration-thickness:1.5px}
+.sec{padding-top:clamp(28px,4vw,48px)}
+.sech{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 16px;margin-bottom:16px}
+.sech h2{font-size:clamp(32px,4vw,44px);line-height:1.1}
+.sech .n{margin-left:14px;font:500 17px/1 var(--body);color:var(--mute)}
+.arrows{display:none;gap:8px}
+@media(hover:hover) and (min-width:700px){.arrows{display:flex}}
+.arrow{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 1.5px var(--green);color:var(--green)}
+.arrow.fill{background:var(--green);color:#fff}
+.arrow svg{width:20px;height:20px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.arrow:disabled{opacity:.35;cursor:default}
 
-.grid{display:flex;gap:8px;align-items:flex-start}
-@media(min-width:700px){.grid{gap:14px}}
-.col{flex:1;min-width:0;display:flex;flex-direction:column;gap:16px}
-.tile .open{position:relative;display:block;width:100%;padding:0;border-radius:var(--r);overflow:hidden;background:var(--card)}
+.slides{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 max(var(--pad),calc((100% - 1280px)/2 + var(--pad)));padding:2px max(var(--pad),calc((100% - 1280px)/2 + var(--pad))) 6px;scrollbar-width:none;overscroll-behavior-x:contain}
+.slides::-webkit-scrollbar{display:none}
+@media(min-width:700px){.slides{gap:18px}}
+.card{flex:0 0 min(78vw,340px);scroll-snap-align:start}
+.ph{position:relative;aspect-ratio:4/5;border-radius:20px;overflow:hidden;background:var(--card)}
+.ph .see{position:absolute;inset:0;width:100%;height:100%;padding:0}
+.ph img{width:100%;height:100%;object-fit:cover}
+.bb,.heart{position:absolute;bottom:12px;background:#fff;color:var(--fg);box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.bb{left:12px;bottom:16px;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px 0 12px;border-radius:999px;font-weight:600;font-size:16px}
+.bb svg{width:18px;height:20px}
+.heart{right:12px;width:52px;height:52px;border-radius:50%;display:grid;place-items:center}
+.heart svg{width:24px;height:24px;fill:none;stroke:var(--red);stroke-width:1.8;transition:transform .2s ease-out}
+.heart[aria-pressed=true] svg{fill:var(--red)}
+.heart.pop svg,.like.pop svg{transform:scale(1.25)}
+.card figcaption{display:flex;justify-content:space-between;gap:10px;padding:10px 4px 0;font-size:16px;color:var(--mute)}
+.dots{display:flex;justify-content:center;gap:6px;padding-top:14px}
+.dots i{width:6px;height:6px;border-radius:3px;background:#d6d1c8;transition:width .2s ease-out,background .2s}
+.dots i.on{width:18px;background:var(--red)}
+
+.panel{display:flex;flex-wrap:wrap;align-items:center;gap:18px 48px;margin-top:clamp(32px,5vw,56px);padding:26px 24px 28px;border-radius:24px;background:var(--tint);scroll-margin-top:90px}
+@media(min-width:700px){.panel{padding:36px 40px}}
+.panel svg{flex:1 1 280px;max-width:460px;height:auto;margin:0 auto}
+.panel>div{flex:1 1 300px}
+.panel h2{font-size:clamp(32px,4vw,44px);line-height:1.1}
+.panel p{margin:12px 0 20px;max-width:30ch;font-size:clamp(18px,1.6vw,21px)}
+
+.sort{display:flex;gap:8px}
+.sort button{height:44px;padding:0 18px;border-radius:999px;box-shadow:inset 0 0 0 1.5px var(--green);color:var(--green);font-weight:600;font-size:16px}
+.sort button[aria-pressed=true]{background:var(--green);color:#fff}
+.grid{display:flex;gap:10px;align-items:flex-start}
+@media(min-width:700px){.grid{gap:16px}}
+.col{flex:1;min-width:0;display:flex;flex-direction:column;gap:14px}
+.tile .open{position:relative;display:block;width:100%;padding:0;border-radius:14px;overflow:hidden;background:var(--card)}
 .tile img{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s ease-out}
 .tile img.in{opacity:1}
-.vid{position:absolute;left:10px;top:10px;display:flex;align-items:center;gap:5px;font-size:14px;font-weight:700;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.7);pointer-events:none}
+.vid{position:absolute;left:10px;top:10px;display:flex;align-items:center;gap:5px;font-size:14px;font-weight:600;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.7);pointer-events:none}
 .vid svg{width:14px;height:14px;fill:currentColor;filter:drop-shadow(0 1px 4px rgba(0,0,0,.6))}
-.cap{display:flex;justify-content:space-between;align-items:center;padding-top:2px;font-size:14px;color:var(--mute)}
-.when{white-space:nowrap}
-.skel{border-radius:var(--r);background:var(--card);animation:pulse 1.4s ease-in-out infinite}
+.cap{display:flex;justify-content:space-between;align-items:center;padding-top:2px;font-size:15px;color:var(--mute)}
+.when{white-space:nowrap;font-style:italic}
+.skel{border-radius:14px;background:var(--card);animation:pulse 1.4s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.5}}
 
-.like{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 12px 0 0;font-weight:700;color:var(--mute);font-variant-numeric:tabular-nums}
+.like{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 0 0 12px;font-weight:600;color:var(--mute);font-variant-numeric:tabular-nums}
 .like svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;transition:transform .2s ease-out}
-.like[aria-pressed=true]{color:var(--rose)}
-.like[aria-pressed=true] svg{fill:var(--rose)}
-.like.pop svg{transform:scale(1.25)}
+.like[aria-pressed=true]{color:var(--red)}
+.like[aria-pressed=true] svg{fill:var(--red)}
 
-.empty{padding:80px 0 120px;text-align:center;color:var(--mute)}
+.empty{padding:70px 0 100px;text-align:center;color:var(--mute)}
 .empty p{margin-bottom:22px}
-.foot{padding-top:88px;padding-bottom:calc(48px + env(safe-area-inset-bottom));color:var(--mute);font-size:14px}
-.foot p{max-width:62ch}
-.foot p+p{margin-top:10px}
+.foot{padding-top:72px;padding-bottom:calc(48px + env(safe-area-inset-bottom));color:var(--mute);font-size:16px;text-align:center}
+.foot p{max-width:52ch;margin:0 auto}
+.foot p+p{margin-top:10px;color:var(--green);font-weight:600}
 
 dialog{padding:0;border:0;color:var(--fg);background:transparent;max-width:none;max-height:none}
-dialog::backdrop{background:rgba(0,0,0,.94)}
+dialog::backdrop{background:rgba(16,16,16,.55)}
 
-.lb{width:100%;height:100%;margin:0;display:none;grid-template-rows:1fr auto;background:#000}
+.lb{--fg:#f4f1ea;--mute:#bdb8ae;--card:#1c1c1e;width:100%;height:100%;margin:0;display:none;grid-template-rows:1fr auto;background:#000;color:var(--fg)}
 .lb::backdrop{background:#000}
 .lb[open]{display:grid}
 .stage{position:relative;display:flex;align-items:center;justify-content:center;min-height:0;padding:56px 12px 8px}
-.stage img,.stage video{max-width:100%;max-height:100%;object-fit:contain;border-radius:var(--r);user-select:none;-webkit-user-drag:none}
+.stage img,.stage video{max-width:100%;max-height:100%;object-fit:contain;border-radius:12px;user-select:none;-webkit-user-drag:none}
 .stage video{background:#000}
-.ico{width:44px;height:44px;display:grid;place-items:center;border-radius:var(--r)}
+.ico{width:44px;height:44px;display:grid;place-items:center;border-radius:50%}
 .ico svg{width:24px;height:24px;stroke:currentColor;stroke-width:1.8;fill:none}
 .ico:disabled{visibility:hidden}
 .lb .close{position:absolute;top:calc(8px + env(safe-area-inset-top));right:8px}
@@ -102,57 +140,60 @@ dialog::backdrop{background:rgba(0,0,0,.94)}
 .lb .prev{left:12px}.lb .next{right:12px}
 @media(hover:none){.lb .nav{display:none}}
 .lbbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 16px calc(14px + env(safe-area-inset-bottom));max-width:1100px;width:100%;margin:0 auto}
-.lbmeta{min-width:0;color:var(--mute);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lbmeta{min-width:0;color:var(--mute);font-size:16px;font-style:italic;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lbact{display:flex;gap:8px;flex-shrink:0}
-.lbact .like,.dl,#rep{height:48px;border-radius:var(--r);background:var(--card);font-size:15px;font-weight:700}
-.lbact .like{padding:0 14px 0 12px}
-.dl{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 16px}
+.lbact .like,.dl,#rep{height:48px;border-radius:999px;background:var(--card);font-size:16px;font-weight:600}
+.lbact .like{padding:0 16px 0 14px}
+.dl{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 18px}
 #dl svg{display:none;width:20px;height:20px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:479px){#dl{width:48px;padding:0}#dl svg{display:block}#dl span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
-#rep{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:48px;padding:0 10px;color:var(--mute)}
+#rep{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:48px;padding:0 12px;color:var(--mute)}
 #rep svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linejoin:round}
 #rep span:empty{display:none}
-#rep.sure{background:var(--red);color:#fff;padding:0 14px}
+#rep.sure{background:#d7263d;color:#fff;padding:0 16px}
 
-.sheet{width:100%;max-width:520px;margin:auto auto 0;border-radius:var(--r) var(--r) 0 0;background:var(--card);max-height:94dvh;overflow:auto;overscroll-behavior:contain}
-@media(min-width:700px){.sheet{margin:auto;border-radius:var(--r)}}
-.sheet form,.sheet .done{padding:24px 20px calc(24px + env(safe-area-inset-bottom));display:grid;gap:18px}
+.sheet{width:100%;max-width:520px;margin:auto auto 0;border-radius:24px 24px 0 0;background:var(--sheet);max-height:94dvh;overflow:auto;overscroll-behavior:contain}
+@media(min-width:700px){.sheet{margin:auto;border-radius:24px}}
+.sheet form,.sheet .done,.sheet .inner{padding:24px 20px calc(24px + env(safe-area-inset-bottom));display:grid;gap:18px}
 .shead{display:flex;justify-content:space-between;align-items:center}
 .shead h2{font-size:32px;line-height:1}
 .shead .ico{margin-right:-10px}
-.pick{display:grid;place-items:center;gap:4px;padding:30px 16px;background:#232326;border-radius:var(--r);text-align:center;cursor:pointer}
+.pick{display:grid;place-items:center;gap:4px;padding:30px 16px;background:var(--chip);border-radius:16px;text-align:center;cursor:pointer}
 .pick input{position:absolute;opacity:0;width:1px;height:1px}
-.pick b{font-size:18px}
-.pick small,.note{color:var(--mute);font-size:14px}
+.pick b{font-size:19px;font-weight:600}
+.pick small,.note{color:var(--mute);font-size:15px}
 .thumbs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .thumbs:empty{display:none}
-.th{position:relative;aspect-ratio:1;border-radius:4px;overflow:hidden;background:#222}
+.th{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:var(--chip)}
 .th img,.th video{width:100%;height:100%;object-fit:cover}
 .th .vid{left:5px;top:auto;bottom:4px;font-size:11px}
-.th button{position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:4px;background:rgba(0,0,0,.7);display:grid;place-items:center}
+.th button{position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.6);display:grid;place-items:center}
 .th button svg{width:12px;height:12px;stroke:#fff;stroke-width:2.6}
-.check{display:flex;gap:14px;align-items:center;min-height:48px;font-size:15px;cursor:pointer}
+.check{display:flex;gap:14px;align-items:center;min-height:48px;font-size:16px;cursor:pointer}
 .check input{width:26px;height:26px;margin:0;flex-shrink:0;accent-color:var(--red)}
 .wide{width:100%}
-.status{min-height:1.4em;font-size:14px;color:var(--mute)}
-.status.err{color:#ff8a80}
+.status{min-height:1.4em;font-size:15px;color:var(--mute)}
+.status.err{color:#b3261e}
 .done{text-align:center;justify-items:center;padding-top:44px!important}
-.done svg{width:48px;height:48px;stroke:var(--fg);stroke-width:1.6;fill:none}
+.done svg{width:48px;height:48px;stroke:var(--green);stroke-width:1.6;fill:none}
 .done h2{font-size:40px;line-height:1}
 .done p{color:var(--mute);max-width:30ch}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.pgrid button{aspect-ratio:1;padding:0;border-radius:10px;overflow:hidden;background:var(--chip)}
+.pgrid img{width:100%;height:100%;object-fit:cover}
 
 .xmas{width:100%;height:100%;margin:0;padding:20px;display:none;place-items:center;background:transparent}
 .xmas[open]{display:grid}
-.xmas::backdrop{background:rgba(6,6,7,.92)}
+.xmas::backdrop{background:rgba(14,30,22,.92)}
 .xmas canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
-.xcard{position:relative;width:100%;max-width:420px;padding:44px 26px 26px;border-radius:var(--r);background:var(--red);color:#fff;text-align:center;box-shadow:0 32px 68px rgba(0,0,0,.45)}
+.xcard{position:relative;width:100%;max-width:420px;padding:44px 26px 26px;border-radius:24px;background:#fff;color:var(--fg);text-align:center;box-shadow:0 32px 68px rgba(0,0,0,.35)}
 .xcard:focus{outline:none}
-.xcard h2{font-size:clamp(44px,12.5vw,60px);line-height:1}
-.xcard .from{margin-top:12px;font-weight:700}
-.xcard .say{margin:18px auto 26px;max-width:30ch}
+.xcard h2{font-size:clamp(44px,12.5vw,58px);line-height:1}
+.xcard .from{margin-top:12px;font-weight:600;color:var(--green)}
+.xcard .say{margin:16px auto 26px;max-width:30ch}
 @media(prefers-reduced-motion:no-preference){.xmas[open] .xcard{animation:rise .5s ease-out both}}
 @keyframes rise{from{opacity:0;transform:translateY(12px) scale(.97)}}
-.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--fg);color:#0b0b0c;padding:11px 16px;border-radius:var(--r);font-size:15px;font-weight:700;transition:.25s ease-out;z-index:10;max-width:calc(100% - 32px)}
+.toast{position:fixed;inset:auto auto calc(20px + env(safe-area-inset-bottom)) 50%;margin:0;border:0;overflow:visible;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--green);color:#fff;padding:11px 18px;border-radius:999px;font-size:16px;font-weight:600;transition:.25s ease-out;z-index:10;max-width:calc(100% - 32px)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -161,23 +202,83 @@ dialog::backdrop{background:rgba(0,0,0,.94)}
 <header class="top">
   <div class="wrap">
     <a class="brand" href="./" id="brand">Sixth Form</a>
-    <button class="btn js-add" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Upload</button>
+    <button class="btn js-add" type="button">Upload</button>
   </div>
 </header>
 
 <section class="hero" id="hero">
   <canvas id="heroSnow" aria-hidden="true"></canvas>
-  <h1><span>Our Christmas,</span> <span class="hi">all in one place</span></h1>
-  <p>Photos and videos from the whole sixth form. Like your favourites and add your own.</p>
-  <button class="btn big js-add" type="button">Upload photos or videos</button>
+  <svg class="gar gar-s" viewBox="0 0 390 96" aria-hidden="true">
+    <path d="M-5 10C90 40 150 52 195 52S300 40 395 10" fill="none" stroke="#1f3a2b" stroke-width="1.2"/>
+    <path d="M40 24v8M105 41v8M195 52v8M285 41v8M350 24v8" stroke="#1f3a2b" stroke-width=".9"/>
+    <rect x="35" y="31" width="10" height="7" rx="1.5" fill="#c39a4b"/><circle cx="40" cy="49" r="13" fill="#8e1b22"/>
+    <path d="M105 49l3.4 7 7.6 1-5.5 5.3 1.3 7.6-6.8-3.6-6.8 3.6 1.3-7.6-5.5-5.3 7.6-1z" fill="#c39a4b"/>
+    <rect x="190" y="59" width="10" height="7" rx="1.5" fill="#c39a4b"/><circle cx="195" cy="77" r="11" fill="#8e1b22"/>
+    <circle cx="285" cy="61" r="12" fill="#1f3a2b"/>
+    <rect x="345" y="31" width="10" height="7" rx="1.5" fill="#a8843a"/><ellipse cx="350" cy="50" rx="11" ry="13" fill="#c39a4b"/>
+  </svg>
+  <svg class="gar gar-l" viewBox="0 0 1280 150" aria-hidden="true">
+    <path d="M-10 14C300 70 500 86 640 86S980 70 1290 14" fill="none" stroke="#1f3a2b" stroke-width="1.4"/>
+    <path d="M120 38v10M330 62v10M640 86v12M950 62v10M1160 38v10" stroke="#1f3a2b"/>
+    <rect x="113" y="47" width="14" height="10" rx="2" fill="#c39a4b"/><circle cx="120" cy="72" r="18" fill="#8e1b22"/>
+    <path d="M330 72l4.5 9.3 10.2 1.4-7.4 7.1 1.8 10.2-9.1-4.8-9.1 4.8 1.8-10.2-7.4-7.1 10.2-1.4z" fill="#c39a4b"/>
+    <rect x="633" y="97" width="14" height="10" rx="2" fill="#c39a4b"/><circle cx="640" cy="122" r="17" fill="#8e1b22"/>
+    <circle cx="950" cy="88" r="16" fill="#1f3a2b"/>
+    <rect x="1153" y="47" width="14" height="10" rx="2" fill="#a8843a"/><ellipse cx="1160" cy="74" rx="15" ry="18" fill="#c39a4b"/>
+  </svg>
+  <div class="wrap">
+    <h1><span class="g">photo</span> <span class="r">drop</span></h1>
+    <p>Christmas and group photos from the sixth form. Like your favourites, and turn any of them into a bauble for the tree.</p>
+    <div class="acts">
+      <button class="btn big js-add" type="button">Drop a photo</button>
+      <a class="btn big ghost" href="#bauble">Make a bauble</a>
+    </div>
+  </div>
 </section>
 
-<main class="wrap" id="gallery">
-  <div class="bar">
-    <span id="count" aria-live="polite"></span>
+<section class="sec" id="foryou" aria-labelledby="fyTitle" hidden>
+  <div class="wrap sech">
+    <h2 id="fyTitle">For you</h2>
+    <div class="arrows">
+      <button class="arrow" id="fyPrev" type="button" aria-label="Previous photos"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="arrow fill" id="fyNext" type="button" aria-label="Next photos"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+  </div>
+  <div class="slides" id="slides"></div>
+  <div class="dots" id="dots" aria-hidden="true"></div>
+</section>
+
+<div class="wrap">
+  <section class="panel" id="bauble" aria-labelledby="bTitle">
+    <svg viewBox="0 0 302 150" role="img" aria-label="Three photos printed as baubles">
+      <defs>
+        <clipPath id="bpR"><circle cx="58" cy="92" r="40"/></clipPath>
+        <clipPath id="bpO"><ellipse cx="151" cy="96" rx="30" ry="40"/></clipPath>
+        <clipPath id="bpD"><path d="M244 58a30 30 0 0 1 30 30c0 18-16 30-30 52-14-22-30-34-30-52a30 30 0 0 1 30-30z"/></clipPath>
+      </defs>
+      <path d="M-4 6C80 30 220 30 306 6" fill="none" stroke="#1f3a2b"/>
+      <path d="M58 20v28M151 25v27M244 20v34" stroke="#1f3a2b" stroke-width=".8"/>
+      <circle cx="58" cy="92" r="40" fill="#8e1b22"/><image id="bp1" x="18" y="52" width="80" height="80" preserveAspectRatio="xMidYMid slice" clip-path="url(#bpR)"/>
+      <circle cx="58" cy="92" r="40" fill="none" stroke="#c39a4b" stroke-width="1.5"/><rect x="52" y="45" width="12" height="9" rx="1.5" fill="#c39a4b"/>
+      <ellipse cx="151" cy="96" rx="30" ry="40" fill="#1f3a2b"/><image id="bp2" x="121" y="56" width="60" height="80" preserveAspectRatio="xMidYMid slice" clip-path="url(#bpO)"/>
+      <ellipse cx="151" cy="96" rx="30" ry="40" fill="none" stroke="#c39a4b" stroke-width="1.5"/><rect x="145" y="50" width="12" height="9" rx="1.5" fill="#c39a4b"/>
+      <path d="M244 58a30 30 0 0 1 30 30c0 18-16 30-30 52-14-22-30-34-30-52a30 30 0 0 1 30-30z" fill="#c39a4b"/><image id="bp3" x="214" y="58" width="60" height="82" preserveAspectRatio="xMidYMid slice" clip-path="url(#bpD)"/>
+      <path d="M244 58a30 30 0 0 1 30 30c0 18-16 30-30 52-14-22-30-34-30-52a30 30 0 0 1 30-30z" fill="none" stroke="#c39a4b" stroke-width="1.5"/><rect x="238" y="51" width="12" height="9" rx="1.5" fill="#c39a4b"/>
+    </svg>
+    <div>
+      <h2 id="bTitle">Hang it on <span class="r">the tree</span></h2>
+      <p>Pick a photo, choose a bauble, crop it and print. It comes out on A4 with cut lines, ready to hang.</p>
+      <button class="btn big" id="makeB" type="button" aria-haspopup="dialog">Make a bauble</button>
+    </div>
+  </section>
+</div>
+
+<main class="wrap sec" id="gallery">
+  <div class="sech">
+    <h2>Everything<span class="n" id="count" aria-live="polite"></span></h2>
     <div class="sort" role="group" aria-label="Sort">
-      <button type="button" data-sort="new" data-label="Newest" aria-pressed="true">Newest</button>
-      <button type="button" data-sort="top" data-label="Most liked" aria-pressed="false">Most liked</button>
+      <button type="button" data-sort="new" aria-pressed="true">Newest</button>
+      <button type="button" data-sort="top" aria-pressed="false">Most liked</button>
     </div>
   </div>
   <div class="grid" id="grid" aria-busy="true"></div>
@@ -188,8 +289,8 @@ dialog::backdrop{background:rgba(0,0,0,.94)}
 </main>
 
 <footer class="wrap foot">
-  <p>Everything is checked before it goes up. See something that shouldn’t be here? Open it and tap the flag.</p>
-  <p>No tracking, location data is stripped from uploads, and it’s all deleted when the site comes down.</p>
+  <p>Everything is checked before it goes up. See something that shouldn’t be here? Open it and tap the flag. No tracking, location data is stripped from uploads, and it’s all deleted when the site comes down.</p>
+  <p id="footName"></p>
 </footer>
 
 <dialog class="lb" id="lb" aria-label="Viewer">
@@ -214,7 +315,7 @@ dialog::backdrop{background:rgba(0,0,0,.94)}
 <dialog class="sheet" id="add" aria-labelledby="addTitle">
   <form id="addForm" novalidate>
     <div class="shead">
-      <h2 id="addTitle">Upload</h2>
+      <h2 id="addTitle">Drop a photo</h2>
       <button class="ico" type="button" id="addClose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <label class="pick">
@@ -235,17 +336,27 @@ dialog::backdrop{background:rgba(0,0,0,.94)}
   </div>
 </dialog>
 
-<dialog class="xmas" id="xmas" aria-labelledby="xmasTitle">
-  <canvas id="snowBack" aria-hidden="true"></canvas>
-  <div class="xcard" tabindex="-1" autofocus>
-    <h2 id="xmasTitle">Merry Christmas</h2>
-    <p class="from" id="xmasFrom"></p>
-    <p class="say">Have a look through, like your favourites and add your own.</p>
-    <button class="btn big light wide" type="button" id="xmasGo">Let’s go</button>
+<dialog class="sheet" id="pickB" aria-labelledby="pickTitle">
+  <div class="inner">
+    <div class="shead">
+      <h2 id="pickTitle">Pick a photo</h2>
+      <button class="ico" type="button" id="pickClose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="pgrid" id="pgrid"></div>
   </div>
 </dialog>
 
-<div class="toast" id="toast" role="status"></div>
+<dialog class="xmas" id="xmas" aria-labelledby="xmasTitle">
+  <canvas id="snowBack" aria-hidden="true"></canvas>
+  <div class="xcard" tabindex="-1" autofocus>
+    <h2 id="xmasTitle"><span class="g">Merry</span> <span class="r">Christmas</span></h2>
+    <p class="from" id="xmasFrom"></p>
+    <p class="say">Have a look through, like your favourites, drop your own and make a bauble for the tree.</p>
+    <button class="btn big wide" type="button" id="xmasGo">Let’s go</button>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" popover="manual"></div>
 
 <script type="module">
 import { sb, bucket, SITE } from './config.js';
@@ -258,11 +369,12 @@ const MAXV = 50 * 1024 * 1024;
 const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>';
 const TTL = 6 * 3600;
 
-let photos = [], shown = [], cols = 0, sort = 'new', uid = null, cur = -1, userP = null;
-const thumbs = new Map(), fulls = new Map(), liked = new Set(), tiles = new Map(), busy = new Set();
+let photos = [], shown = [], view = [], picks = [], cols = 0, sort = 'new', uid = null, cur = -1, userP = null;
+const thumbs = new Map(), fulls = new Map(), liked = new Set(), tiles = new Map(), hearts = new Map(), busy = new Set();
 
 document.title = SITE.title;
 $('brand').textContent = SITE.title;
+$('footName').textContent = `${SITE.title} · ${location.host}`;
 
 /* ---------- snow: three depths of soft flakes drifting on the wind ---------- */
 const SNOW = [
@@ -272,16 +384,17 @@ const SNOW = [
 ];
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sprites = new Map();
-function sprite(b) {
-  if (!sprites.has(b)) {
+function sprite(b, rgb) {
+  const k = b + rgb;
+  if (!sprites.has(k)) {
     const c = document.createElement('canvas'); c.width = c.height = 64;
     const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-    r.addColorStop(0, '#fff'); r.addColorStop(b, 'rgba(255,255,255,.85)'); r.addColorStop(1, 'rgba(255,255,255,0)');
-    g.fillStyle = r; g.fillRect(0, 0, 64, 64); sprites.set(b, c);
+    r.addColorStop(0, `rgb(${rgb})`); r.addColorStop(b, `rgba(${rgb},.85)`); r.addColorStop(1, `rgba(${rgb},0)`);
+    g.fillStyle = r; g.fillRect(0, 0, 64, 64); sprites.set(k, c);
   }
-  return sprites.get(b);
+  return sprites.get(k);
 }
-function snow(cv, layers) {
+function snow(cv, layers, rgb = '255,255,255') {
   const ctx = cv.getContext('2d'), rnd = (a, b) => a + Math.random() * (b - a);
   let W = 0, H = 0, raf = 0, last = 0, flakes = null;
   const fit = () => {
@@ -291,7 +404,7 @@ function snow(cv, layers) {
   const seed = () => {
     flakes = [];
     for (const L of layers) for (let i = Math.round(L.n * Math.min(W / 390, 3.7)); i--;)
-      flakes.push({ L, s: sprite(L.b), x: rnd(0, W), y: rnd(0, H), r: rnd(...L.r), v: rnd(...L.v), p: rnd(0, 6.3), w: rnd(.6, 1.6) });
+      flakes.push({ L, s: sprite(L.b, rgb), x: rnd(0, W), y: rnd(0, H), r: rnd(...L.r), v: rnd(...L.v), p: rnd(0, 6.3), w: rnd(.6, 1.6) });
   };
   const draw = t => {
     const dt = last ? Math.min(.05, (t - last) / 1000) : 0; last = t;
@@ -320,7 +433,7 @@ function snow(cv, layers) {
   };
 }
 
-const heroSnow = snow($('heroSnow'), SNOW);
+const heroSnow = snow($('heroSnow'), SNOW, '150,168,188');
 const runHeroSnow = () => new IntersectionObserver(([e]) => e.isIntersecting ? heroSnow.start() : heroSnow.stop()).observe($('hero'));
 
 /* ---------- Christmas welcome (first visit only) ---------- */
@@ -358,8 +471,10 @@ const mmss = s => { s = Math.round(s || 0); return `${Math.floor(s / 60)}:${Stri
 
 function toast(msg) {
   const t = $('toast');
-  t.textContent = msg; t.classList.add('show');
-  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2600);
+  t.textContent = msg;
+  try { t.hidePopover(); t.showPopover(); } catch {} // above any open dialog
+  requestAnimationFrame(() => t.classList.add('show'));
+  clearTimeout(toast.t); toast.t = setTimeout(() => { t.classList.remove('show'); setTimeout(() => { try { t.hidePopover(); } catch {} }, 260); }, 2600);
 }
 
 function ensureUser() {
@@ -411,6 +526,8 @@ async function load() {
   for (const r of mine.data || []) liked.add(r.photo_id);
   photos = photos.filter(p => thumbs.has(p.path));
   render();
+  forYou();
+  panelPhotos();
 }
 
 function failed() {
@@ -466,7 +583,7 @@ function tile(p) {
   like.onclick = () => toggleLike(p);
   const t = document.createElement('time');
   t.className = 'when'; t.dateTime = p.created_at; t.textContent = when(p.created_at);
-  cap.append(like, t);
+  cap.append(t, like);
   el.append(open, cap);
   el.likeBtn = like;
   paintLike(like, p);
@@ -477,15 +594,13 @@ function tile(p) {
 function paintLike(b, p) {
   const on = liked.has(p.id);
   b.setAttribute('aria-pressed', on);
-  b.setAttribute('aria-label', `${on ? 'Unlike' : 'Like'} (${p.like_count} ${p.like_count === 1 ? 'like' : 'likes'})`);
-  b.lastChild.textContent = p.like_count;
+  b.setAttribute('aria-label', `${on ? 'Unlike' : 'Like'} (${plural(p.like_count, 'like')})`);
+  if (b.countEl) b.countEl.textContent = plural(p.like_count, 'like');
+  else b.lastChild.textContent = p.like_count;
 }
 
-function paintAll(p) {
-  const t = tiles.get(p.id);
-  if (t) paintLike(t.likeBtn, p);
-  if (shown[cur] === p) paintLike($('lbLike'), p);
-}
+const likeButtons = p => [tiles.get(p.id)?.likeBtn, hearts.get(p.id), view[cur] === p && $('lbLike')].filter(Boolean);
+function paintAll(p) { for (const b of likeButtons(p)) paintLike(b, p); }
 
 async function toggleLike(p) {
   if (busy.has(p.id)) return;
@@ -495,7 +610,7 @@ async function toggleLike(p) {
     const on = !liked.has(p.id);
     const set = v => { v ? liked.add(p.id) : liked.delete(p.id); p.like_count = Math.max(0, p.like_count + (v ? 1 : -1)); paintAll(p); };
     set(on);
-    if (on) for (const b of [tiles.get(p.id)?.likeBtn, shown[cur] === p && $('lbLike')]) if (b) { b.classList.add('pop'); setTimeout(() => b.classList.remove('pop'), 200); }
+    if (on) for (const b of likeButtons(p)) { b.classList.add('pop'); setTimeout(() => b.classList.remove('pop'), 200); }
     const { error } = on
       ? await sb.from('likes').insert({ photo_id: p.id })
       : await sb.from('likes').delete().eq('photo_id', p.id);
@@ -531,14 +646,16 @@ function stopVideo() {
   lbVid.load();
 }
 
-function openViewer(p) {
-  cur = shown.indexOf(p);
+function openViewer(p, list = shown) {
+  view = list;
+  cur = view.indexOf(p);
+  see(p);
   show();
-  if (!lb.open) lb.showModal();
+  if (!lb.open) { lb.showModal(); $('lbClose').focus(); } // not the hidden video, so arrow keys work straight away
 }
 
 function show() {
-  const p = shown[cur];
+  const p = view[cur];
   if (!p) return;
   const vid = isVid(p);
   lbImg.hidden = vid; lbVid.hidden = !vid;
@@ -557,30 +674,30 @@ function show() {
   paintLike($('lbLike'), p);
   resetReport();
   $('prev').disabled = cur <= 0;
-  $('next').disabled = cur >= shown.length - 1;
+  $('next').disabled = cur >= view.length - 1;
   const full = fulls.get(p.path);
   if (full && !vid) {
     const im = new Image();
     im.src = full;
-    im.decode().then(() => { if (shown[cur] === p) lbImg.src = full; }, () => {});
+    im.decode().then(() => { if (view[cur] === p) lbImg.src = full; }, () => {});
   }
-  for (const n of [shown[cur - 1], shown[cur + 1]]) if (n && !isVid(n) && fulls.has(n.path)) new Image().src = fulls.get(n.path);
+  for (const n of [view[cur - 1], view[cur + 1]]) if (n && !isVid(n) && fulls.has(n.path)) new Image().src = fulls.get(n.path);
 }
 
 function step(d) {
   const n = cur + d;
-  if (n < 0 || n >= shown.length) return;
-  cur = n; show();
+  if (n < 0 || n >= view.length) return;
+  cur = n; see(view[n]); show();
 }
 
 $('lbLike').innerHTML = HEART;
-$('lbLike').onclick = () => shown[cur] && toggleLike(shown[cur]);
+$('lbLike').onclick = () => view[cur] && toggleLike(view[cur]);
 $('prev').onclick = () => step(-1);
 $('next').onclick = () => step(1);
 $('lbClose').onclick = () => lb.close();
 lb.addEventListener('click', e => { if (e.target === lb || e.target === $('stage')) lb.close(); });
 lb.addEventListener('keydown', e => {
-  if (e.target === lbVid) return;
+  if (e.target === lbVid && !lbVid.hidden) return;
   if (e.key === 'ArrowLeft') step(-1);
   if (e.key === 'ArrowRight') step(1);
 });
@@ -597,7 +714,7 @@ $('stage').addEventListener('touchend', e => {
 lb.addEventListener('close', () => { cur = -1; lbImg.removeAttribute('src'); stopVideo(); });
 
 $('dl').onclick = async () => {
-  const p = shown[cur];
+  const p = view[cur];
   if (!p) return;
   const ext = isVid(p) ? 'mp4' : 'jpg';
   const { data, error } = await bucket.createSignedUrl(p.path + (isVid(p) ? '/video.mp4' : '/full.jpg'), 600, { download: `sixth-form-${p.id.slice(0, 8)}.${ext}` });
@@ -606,19 +723,111 @@ $('dl').onclick = async () => {
 };
 
 // make a printable bauble from what's open (videos use their still)
+const makeBauble = p => editBauble({ src: isVid(p) ? thumbs.get(p.path) : fulls.get(p.path) || thumbs.get(p.path), w: p.width, h: p.height, print: true });
 $('mk').onclick = () => {
-  const p = shown[cur];
+  const p = view[cur];
   if (!p) return;
-  const src = isVid(p) ? thumbs.get(p.path) : fulls.get(p.path) || thumbs.get(p.path);
   if (isVid(p)) lbVid.pause();
-  editBauble({ src, w: p.width, h: p.height, print: true });
+  makeBauble(p);
 };
+
+/* ---------- For you: unseen and fresh first, likes lift, old likes fade, a little shuffle ---------- */
+const seen = new Set();
+try { for (const id of JSON.parse(localStorage.getItem('seen26') || '[]')) seen.add(id); } catch {}
+function see(p) {
+  if (!p || seen.has(p.id)) return;
+  seen.add(p.id);
+  try { localStorage.setItem('seen26', JSON.stringify([...seen].slice(-500))); } catch {}
+}
+function rank(list) {
+  const now = Date.now();
+  return list.map(p => {
+    const hrs = Math.max(0, (now - new Date(p.created_at)) / 36e5);
+    let s = (p.like_count + 1) / Math.pow(hrs + 2, .8);
+    if (seen.has(p.id)) s *= .35;
+    if (liked.has(p.id)) s *= .3;
+    return [s * (.85 + Math.random() * .3), p];
+  }).sort((a, b) => b[0] - a[0]).slice(0, 12).map(x => x[1]);
+}
+
+const BB = '<svg viewBox="0 0 18 20" aria-hidden="true"><rect x="6" y=".5" width="6" height="4" rx="1" fill="#c39a4b"/><circle cx="9" cy="12" r="7.5" fill="#8e1b22"/></svg>';
+function forYou() {
+  picks = rank(photos);
+  $('foryou').hidden = !picks.length;
+  const box = $('slides');
+  box.replaceChildren(...picks.map(p => {
+    const card = document.createElement('figure'); card.className = 'card'; card.pid = p.id;
+    const ph = document.createElement('div'); ph.className = 'ph';
+    const open = document.createElement('button'); open.type = 'button'; open.className = 'see';
+    open.setAttribute('aria-label', isVid(p) ? 'Play video' : 'Open photo');
+    const img = new Image(); img.alt = ''; img.decoding = 'async'; img.src = thumbs.get(p.path);
+    open.append(img);
+    if (isVid(p)) { const v = document.createElement('span'); v.className = 'vid'; v.innerHTML = PLAY; v.append(mmss(p.duration)); open.append(v); }
+    open.onclick = () => openViewer(p, picks);
+    const bb = document.createElement('button'); bb.type = 'button'; bb.className = 'bb'; bb.innerHTML = BB + 'Bauble';
+    bb.setAttribute('aria-label', 'Make this a bauble'); bb.onclick = () => makeBauble(p);
+    const heart = document.createElement('button'); heart.type = 'button'; heart.className = 'heart'; heart.innerHTML = HEART;
+    heart.onclick = () => toggleLike(p);
+    ph.append(open, bb, heart);
+    const cap = document.createElement('figcaption');
+    const t = document.createElement('time'); t.dateTime = p.created_at; t.textContent = when(p.created_at); t.className = 'when';
+    heart.countEl = document.createElement('span');
+    cap.append(t, heart.countEl);
+    card.append(ph, cap);
+    hearts.set(p.id, heart);
+    paintLike(heart, p);
+    return card;
+  }));
+  $('dots').replaceChildren(...picks.map(() => document.createElement('i')));
+  dots();
+  // a card counts as seen once it has been on screen for a second
+  const timers = new Map(), io = new IntersectionObserver(es => {
+    for (const e of es) {
+      const id = e.target.pid;
+      if (e.isIntersecting) timers.set(id, setTimeout(() => see(picks.find(p => p.id === id)), 1000));
+      else clearTimeout(timers.get(id));
+    }
+  }, { threshold: .6 });
+  for (const c of box.children) io.observe(c);
+}
+const step0 = () => { const c = $('slides').firstElementChild; return c ? c.offsetWidth + parseFloat(getComputedStyle($('slides')).columnGap || 12) : 1; };
+function dots() {
+  const box = $('slides'), at = Math.round(box.scrollLeft / step0()), end = box.scrollLeft + box.clientWidth >= box.scrollWidth - 4;
+  [...$('dots').children].forEach((d, i) => d.classList.toggle('on', i === (end ? picks.length - 1 : at)));
+  $('fyPrev').disabled = box.scrollLeft <= 4; $('fyNext').disabled = end;
+}
+let dz;
+$('slides').addEventListener('scroll', () => { cancelAnimationFrame(dz); dz = requestAnimationFrame(dots); }, { passive: true });
+const slide = d => { const box = $('slides'), n = Math.max(1, Math.floor(box.clientWidth / step0())); box.scrollBy({ left: d * n * step0(), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
+$('fyPrev').onclick = () => slide(-1);
+$('fyNext').onclick = () => slide(1);
+
+/* ---------- baubles: the panel shows real photos, and the button lets you pick one ---------- */
+function panelPhotos() {
+  const top = [...photos].filter(p => !isVid(p)).sort((a, b) => b.like_count - a.like_count).slice(0, 3);
+  top.forEach((p, i) => $('bp' + (i + 1)).setAttribute('href', thumbs.get(p.path)));
+}
+const pickB = $('pickB');
+$('makeB').onclick = () => {
+  if (!photos.length) return toast('Nothing to make yet. Drop a photo first.');
+  $('pgrid').replaceChildren(...sorted().map(p => {
+    const b = document.createElement('button'); b.type = 'button';
+    b.setAttribute('aria-label', `Use the ${isVid(p) ? 'video' : 'photo'} from ${when(p.created_at)}`);
+    const img = new Image(); img.alt = ''; img.loading = 'lazy'; img.src = thumbs.get(p.path);
+    b.append(img);
+    b.onclick = () => { pickB.close(); makeBauble(p); };
+    return b;
+  }));
+  pickB.showModal();
+};
+$('pickClose').onclick = () => pickB.close();
+pickB.addEventListener('click', e => { if (e.target === pickB) pickB.close(); });
 
 /* ---------- report ---------- */
 const reported = new Set(), rep = $('rep');
 function resetReport() { clearTimeout(rep.t); rep.classList.remove('sure'); rep.lastChild.textContent = ''; }
 rep.onclick = async () => {
-  const p = shown[cur];
+  const p = view[cur];
   if (!p) return;
   if (reported.has(p.id)) return toast("You’ve already reported this.");
   if (!rep.classList.contains('sure')) {
